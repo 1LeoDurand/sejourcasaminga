@@ -301,6 +301,7 @@ const ResourceDetail = () => {
                       title={s.title}
                       type={s.type}
                       className="w-full h-28 object-cover"
+                      poster
                     />
                     <p className="p-3 text-sm font-medium text-foreground group-hover:text-primary">
                       {s.title}
