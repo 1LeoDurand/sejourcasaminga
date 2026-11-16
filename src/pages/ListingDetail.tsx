@@ -21,7 +21,7 @@ import {
   Star, X, ZoomIn, MessageSquare,
   ChevronDown, HelpCircle, ListChecks, BadgeCheck, Coins,
 } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { suggestPointsPerNight } from "@/lib/points-valuation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -771,18 +771,19 @@ const ListingDetail = () => {
               <Coins className="h-4 w-4 text-primary" />
               {t("points.perNight", { value: pointsPerNight })}
             </span>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("points.tooltipTitle")}>
+            {/* Popover (tap/click) rather than a hover tooltip, so it opens on touch screens */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button" className="p-1 text-muted-foreground hover:text-foreground" aria-label={t("points.tooltipTitle")}>
                   <HelpCircle className="h-4 w-4" />
                 </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-xs">
+              </PopoverTrigger>
+              <PopoverContent className="max-w-xs text-sm">
                 <p className="font-medium">{t("points.tooltipTitle")}</p>
                 <p className="text-xs">{t("points.tooltipBody")}</p>
                 <p className="mt-1 text-xs">{t("points.suggestedShort", { value: estimatedPoints })}</p>
-              </TooltipContent>
-            </Tooltip>
+              </PopoverContent>
+            </Popover>
           </div>
         )}
 
