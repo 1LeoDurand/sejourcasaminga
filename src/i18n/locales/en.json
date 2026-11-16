@@ -778,6 +778,11 @@
     "ctaCreate": "Create an account",
     "ctaVision": "Our vision of hospitality"
   },
+  "joinPlaceNotice": {
+    "message": "Joining an existing place will soon go through a request approved by its residents. In the meantime, please write to us from the Contact page: we will add you after verification.",
+    "contactCta": "Write to us",
+    "skip": "Skip this step"
+  },
   "contact": {
     "heroTitle": "Contact",
     "heroSubtitle": "A question, a suggestion, a place to list? We'll be glad to reply.",

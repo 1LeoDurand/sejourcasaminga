@@ -778,6 +778,11 @@
     "ctaCreate": "Crear una cuenta",
     "ctaVision": "Nuestra visión de la hospitalidad"
   },
+  "joinPlaceNotice": {
+    "message": "Unirse a un lugar existente pasará pronto por una solicitud validada por sus habitantes. Mientras tanto, escríbanos desde la página de Contacto: le añadiremos tras una verificación.",
+    "contactCta": "Escribirnos",
+    "skip": "Omitir este paso"
+  },
   "contact": {
     "heroTitle": "Contacto",
     "heroSubtitle": "¿Una pregunta, una sugerencia, un lugar para registrar? Te responderemos con gusto.",

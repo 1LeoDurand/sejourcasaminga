@@ -778,6 +778,11 @@
     "ctaCreate": "Créer un compte",
     "ctaVision": "Notre vision de l'hospitalité"
   },
+  "joinPlaceNotice": {
+    "message": "Rejoindre un lieu existant passera bientôt par une demande validée par ses habitants. En attendant, écrivez-nous depuis la page Contact : nous vous ajouterons après vérification.",
+    "contactCta": "Nous écrire",
+    "skip": "Passer cette étape"
+  },
   "contact": {
     "heroTitle": "Contact",
     "heroSubtitle": "Une question, une suggestion, un lieu à référencer ? On vous répond avec plaisir.",

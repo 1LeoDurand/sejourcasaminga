@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Loader2, Users, Home, Compass, Search, MapPin, ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/contexts/AuthContext";
-import { usePlaces, useJoinPlace } from "@/hooks/use-places";
-import { toast } from "@/hooks/use-toast";
+import { usePlaces } from "@/hooks/use-places";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 
 const ONBOARDING_DONE_KEY = "cm_onboarding_done";
@@ -71,7 +71,8 @@ const Onboarding = () => {
   const [step, setStep] = useState<Step>("intro");
   const [search, setSearch] = useState("");
   const { data: places, isLoading: placesLoading } = usePlaces();
-  const joinPlace = useJoinPlace();
+  const { t: tr } = useTranslation();
+  const [showJoinNotice, setShowJoinNotice] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/auth");
@@ -102,19 +103,9 @@ const Onboarding = () => {
       navigate(`/habitat/${place.id}?claim=1`);
       return;
     }
-    try {
-      await joinPlace.mutateAsync({ place_id: place.id, user_id: user.id, relationship_to_place: "Membre" });
-      finishOnboarding();
-      toast({ title: "Vous avez rejoint le lieu", description: place.name });
-      navigate(`/dashboard?proposeStay=${place.id}`);
-    } catch (e: any) {
-      if (e.message?.includes("duplicate")) {
-        finishOnboarding();
-        navigate(`/dashboard?proposeStay=${place.id}`);
-        return;
-      }
-      toast({ title: "Erreur", description: e.message, variant: "destructive" });
-    }
+    // Direct self-join of an existing place is disabled (security);
+    // show the notice until the resident-approved join request exists.
+    setShowJoinNotice(true);
   };
 
   if (authLoading || !user) {
@@ -200,6 +191,24 @@ const Onboarding = () => {
               />
             </div>
 
+            {showJoinNotice && (
+              <div role="status" className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
+                <p className="text-sm text-foreground">{tr("joinPlaceNotice.message")}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Link to="/contact">
+                    <Button size="sm">{tr("joinPlaceNotice.contactCta")}</Button>
+                  </Link>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => { finishOnboarding(); navigate("/dashboard"); }}
+                  >
+                    {tr("joinPlaceNotice.skip")}
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               {placesLoading ? (
                 <div className="flex justify-center py-8">
@@ -215,8 +224,7 @@ const Onboarding = () => {
                   <button
                     key={p.id}
                     onClick={() => handleSelectPlace(p)}
-                    disabled={joinPlace.isPending}
-                    className="w-full flex items-center gap-3 rounded-xl border bg-card p-3 text-left hover:border-primary/40 hover:shadow-sm transition-all disabled:opacity-60"
+                    className="w-full flex items-center gap-3 rounded-xl border bg-card p-3 text-left hover:border-primary/40 hover:shadow-sm transition-all"
                   >
                     <div className="h-14 w-14 rounded-lg bg-muted overflow-hidden shrink-0">
                       {p.image ? (
@@ -239,10 +247,7 @@ const Onboarding = () => {
                         </span>
                       )}
                     </div>
-                    {joinPlace.isPending
-                      ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground shrink-0" />
-                      : <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                    }
+                    <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   </button>
                 ))
               )}
