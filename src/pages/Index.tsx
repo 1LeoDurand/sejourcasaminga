@@ -13,7 +13,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SearchModal from "@/components/SearchModal";
 import SEO from "@/components/SEO";
-import heroImage from "@/assets/hero-collective.webp";
+import heroImage from "@/assets/hero-trudeslund.webp";
 import placePlaceholder from "@/assets/place-placeholder.webp";
 import { useListings, listingUrl } from "@/hooks/use-listings";
 import { usePlaces } from "@/hooks/use-places";
@@ -119,8 +119,16 @@ const Index = () => {
           {/* ── Colonne droite : image + cartes flottantes ── */}
           <div className="relative h-[340px] sm:h-[440px] md:h-[600px]">
             <div className="absolute inset-0 overflow-hidden rounded-[28px] shadow-[0_30px_70px_rgba(120,70,30,0.2)]">
-              <img src={heroImage} alt={t("home.heroImageAlt")} className="h-full w-full object-cover" />
+              <img src={heroImage} alt={t("home.heroImageAlt")} className="h-full w-full object-cover object-[50%_50%]" />
             </div>
+            <a
+              href="https://commons.wikimedia.org/wiki/File:Vandkunsten,_architects-_trudeslund_cohousing_community,_birker%C3%B8d,_copenhagen_1979-1981_(6314795544).jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute -bottom-6 right-1 text-right text-[10px] leading-tight text-[#8A7458] hover:underline"
+            >
+              {t("home.heroPhotoCredit")}
+            </a>
 
             {/* Puce « 0 € de loyer » */}
             <div className="absolute right-5 top-5 flex animate-[cmFloat_6s_ease-in-out_infinite] items-center gap-2 rounded-[14px] bg-white px-3.5 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
