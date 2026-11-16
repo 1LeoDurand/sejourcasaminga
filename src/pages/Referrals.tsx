@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "@/contexts/AuthContext";
 import { useReferralCode } from "@/hooks/use-points";
-import { useReferralStats, useReferredUserNames, useSendInvite, REWARD_THRESHOLDS } from "@/hooks/use-referrals";
+import { useReferralStats, useReferredUserNames, useSendInvite } from "@/hooks/use-referrals";
+import { REFERRAL_RULES, REFERRAL_TOTALS } from "@/lib/referral-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
@@ -57,8 +58,9 @@ export default function Referrals() {
   const { data: names } = useReferredUserNames(completedIds);
 
   const completedCount = stats?.completedCount ?? 0;
-  const nextThreshold = REWARD_THRESHOLDS.find((t) => completedCount < t.count);
-  const progressPct = nextThreshold ? Math.round((completedCount / nextThreshold.count) * 100) : 100;
+  const { step1, step2, maxReferred } = REFERRAL_RULES;
+  const rewardedCount = Math.min(completedCount, maxReferred);
+  const progressPct = Math.round((rewardedCount / maxReferred) * 100);
 
   const copyLink = async () => {
     if (!inviteUrl) return;
@@ -115,7 +117,7 @@ export default function Referrals() {
 
   return (
     <>
-      <SEO title="Inviter des amis — Casa Minga" description="Partagez Casa Minga avec vos proches et débloquez des récompenses." />
+      <SEO title="Inviter des amis — Casa Minga" description="Partagez Casa Minga avec vos proches : vous gagnez des points d'hospitalité à chaque étape, et eux aussi." />
       <Navbar />
       <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8 max-w-5xl">
@@ -125,9 +127,10 @@ export default function Referrals() {
 
           <header className="mb-8">
             <Badge variant="secondary" className="mb-3">Parrainage</Badge>
-            <h1 className="font-display text-4xl mb-2">Faites grandir la communauté</h1>
+            <h1 className="font-display text-4xl mb-2">Mes parrainages</h1>
             <p className="text-muted-foreground">
-              Invitez vos proches : vous gagnez tous les deux un bonus, et débloquez des récompenses au fil des invitations.
+              Partagez votre lien : vous gagnez des points quand la personne parrainée publie, puis quand elle devient membre. Elle en gagne aussi.{" "}
+              <Link to="/parrainage" className="text-primary hover:underline">Voir les règles</Link>
             </p>
           </header>
 
@@ -189,34 +192,29 @@ export default function Referrals() {
               <CardTitle className="flex items-center gap-2"><Award className="h-5 w-5 text-primary" /> Récompenses</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {nextThreshold && (
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>Prochain palier : <strong>{nextThreshold.label}</strong></span>
-                    <span className="text-muted-foreground">{completedCount} / {nextThreshold.count}</span>
-                  </div>
-                  <Progress value={progressPct} className="h-2" />
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span>Personnes parrainées récompensées</span>
+                  <span className="text-muted-foreground">{rewardedCount} / {maxReferred}</span>
                 </div>
-              )}
-
-              <div className="grid sm:grid-cols-3 gap-3 pt-2">
-                {REWARD_THRESHOLDS.map((t) => {
-                  const unlocked = completedCount >= t.count;
-                  return (
-                    <div key={t.count}
-                      className={`rounded-lg border p-4 text-center ${unlocked ? "border-primary/40 bg-primary/5" : "border-border bg-muted/30 opacity-60"}`}>
-                      <div className="text-3xl mb-2">{t.icon}</div>
-                      <p className="text-xs text-muted-foreground mb-1">{t.count} filleul{t.count > 1 ? "s" : ""}</p>
-                      <p className="font-medium text-sm">{t.label}</p>
-                      {unlocked && (
-                        <Badge variant="secondary" className="mt-2 gap-1">
-                          <CheckCircle2 className="h-3 w-3" /> Débloqué
-                        </Badge>
-                      )}
-                    </div>
-                  );
-                })}
+                <Progress value={progressPct} className="h-2" />
               </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 pt-2">
+                <div className="rounded-lg border p-4">
+                  <p className="font-medium text-sm mb-2">Vous gagnez</p>
+                  <p className="text-sm text-muted-foreground">+{step1.referrer} points : la personne publie son premier séjour ou lieu</p>
+                  <p className="text-sm text-muted-foreground">+{step2.referrer} points : elle règle le prix membre</p>
+                </div>
+                <div className="rounded-lg border p-4">
+                  <p className="font-medium text-sm mb-2">La personne parrainée gagne</p>
+                  <p className="text-sm text-muted-foreground">+{step1.referred} points : premier séjour ou lieu publié</p>
+                  <p className="text-sm text-muted-foreground">+{step2.referred} points : prix membre réglé</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Jusqu'à {maxReferred} personnes parrainées, soit {REFERRAL_TOTALS.maxReferrer.toLocaleString("fr-FR")} points au plus.
+              </p>
 
               {(stats?.completed.length ?? 0) > 0 && (
                 <div className="pt-4 border-t space-y-2">

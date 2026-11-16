@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
+import { REFERRAL_TOTALS } from "@/lib/referral-rules";
 import heroImage from "@/assets/hero-trudeslund.webp";
 
 // Public explainer for the points rules. Every figure below mirrors the real rules
@@ -17,7 +18,7 @@ import heroImage from "@/assets/hero-trudeslund.webp";
 
 const PointsExplained = () => {
   const { t } = useTranslation();
-  const p = (k: string) => t(`pointsPage.${k}`);
+  const p = (k: string, vars?: Record<string, string | number>) => t(`pointsPage.${k}`, vars);
 
   const STEPS = [
     { icon: Home, title: p("step1Title"), body: p("step1Body") },
@@ -30,7 +31,7 @@ const PointsExplained = () => {
     { icon: UserCheck, amount: "+100", title: p("earnProfileTitle"), body: p("earnProfileBody"), cta: p("earnProfileCta"), to: "/edit-profile" },
     { icon: MapPin, amount: "+30", title: p("earnPlaceTitle"), body: p("earnPlaceBody"), cta: p("earnPlaceCta"), to: "/create-place" },
     { icon: BedDouble, amount: "+20", title: p("earnListingTitle"), body: p("earnListingBody"), cta: p("earnListingCta"), to: "/create-listing" },
-    { icon: Handshake, amount: "+50", title: p("earnReferralTitle"), body: p("earnReferralBody"), cta: p("earnReferralCta"), to: "/referrals" },
+    { icon: Handshake, amount: `+${REFERRAL_TOTALS.perReferrer}`, title: p("earnReferralTitle"), body: p("earnReferralBody", { referrer: REFERRAL_TOTALS.perReferrer, referred: REFERRAL_TOTALS.perReferred }), cta: p("earnReferralCta"), to: "/parrainage" },
     { icon: Home, amount: p("earnHostingValue"), title: p("earnHostingTitle"), body: p("earnHostingBody"), cta: p("earnHostingCta"), to: "/points" },
   ];
 

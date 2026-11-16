@@ -31,6 +31,7 @@ const Footer = () => {
               <li><Link to="/comment-ca-marche" className="hover:text-foreground transition-colors">{t("footer.howItWorks")}</Link></li>
               <li><Link to="/hospitalite" className="hover:text-foreground transition-colors">{t("footer.hospitality")}</Link></li>
               <li><Link to="/comment-fonctionnent-les-points" className="hover:text-foreground transition-colors">{t("footer.points")}</Link></li>
+              <li><Link to="/parrainage" className="hover:text-foreground transition-colors">{t("footer.referral")}</Link></li>
               <li><Link to="/auth?tab=signup" className="hover:text-foreground transition-colors">{t("footer.createAccount")}</Link></li>
             </ul>
           </div>

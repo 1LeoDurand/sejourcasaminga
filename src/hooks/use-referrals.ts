@@ -24,12 +24,6 @@ export interface ReferralReward {
   expires_at: string | null;
 }
 
-export const REWARD_THRESHOLDS = [
-  { count: 1, type: "points", label: "+50 points par filleul", icon: "🎁" },
-  { count: 3, type: "featured_listing", label: "Mise en avant 30 jours", icon: "⭐" },
-  { count: 5, type: "ambassador_badge", label: "Badge Ambassadeur", icon: "🏅" },
-];
-
 export function useReferralStats(userId: string | undefined) {
   return useQuery({
     queryKey: ["referral-stats", userId],
