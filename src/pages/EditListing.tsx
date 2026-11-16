@@ -31,7 +31,7 @@ import { suggestPointsPerNight } from "@/lib/points-valuation";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { RELATIONSHIP_LABELS } from "@/data/demo";
+import RelationshipField from "@/components/RelationshipField";
 import { LISTING_TYPE_META, LISTING_TYPE_ORDER } from "@/lib/listing-types";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Database } from "@/integrations/supabase/types";
@@ -180,8 +180,6 @@ const EditListing = () => {
     );
   }
 
-  const RELATIONSHIPS = Object.entries(RELATIONSHIP_LABELS) as [CollectiveRelationship, string][];
-
   return (
     <div className="min-h-screen bg-background">
       <SEO title="Modifier mon séjour | Casa Minga" noindex />
@@ -224,15 +222,7 @@ const EditListing = () => {
                 {LISTING_TYPE_META[form.listing_type].shortDescription}
               </p>
             </div>
-            <div>
-              <Label>Relation avec le collectif</Label>
-              <Select value={form.collective_relationship} onValueChange={(v) => set("collective_relationship", v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {RELATIONSHIPS.map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            <RelationshipField value={form.collective_relationship} onChange={(v) => set("collective_relationship", v)} />
             <div>
               <Label>Description</Label>
               <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={5} />

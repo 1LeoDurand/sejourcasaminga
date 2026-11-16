@@ -14,7 +14,7 @@ import { useMyPlaces } from "@/hooks/use-places";
 import { useCreateListing } from "@/hooks/use-listings";
 import { useProfile } from "@/hooks/use-profile";
 import { toast } from "@/hooks/use-toast";
-import { RELATIONSHIP_LABELS } from "@/data/demo";
+import RelationshipField from "@/components/RelationshipField";
 import { LISTING_TYPE_META, LISTING_TYPE_ORDER } from "@/lib/listing-types";
 import ChipChecklist from "@/components/ChipChecklist";
 import { HOUSE_RULE_OPTIONS, HIGHLIGHT_OPTIONS, cleanStringList } from "@/lib/listing-options";
@@ -33,8 +33,6 @@ const EXCHANGE_MODE_OPTIONS: { value: string; label: string }[] = [
 
 type ListingType = Database["public"]["Enums"]["listing_type"];
 type CollectiveRelationship = Database["public"]["Enums"]["collective_relationship"];
-
-const RELATIONSHIPS = Object.entries(RELATIONSHIP_LABELS) as [CollectiveRelationship, string][];
 
 const CreateListing = () => {
   const navigate = useNavigate();
@@ -215,15 +213,7 @@ const CreateListing = () => {
               {LISTING_TYPE_META[listingType].shortDescription}
             </p>
           </div>
-          <div>
-            <Label>Relation avec le collectif</Label>
-            <Select value={relationship} onValueChange={(v) => setRelationship(v as CollectiveRelationship)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {RELATIONSHIPS.map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+          <RelationshipField value={relationship} onChange={(v) => setRelationship(v as CollectiveRelationship)} />
           <div>
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" placeholder="Décrivez votre espace..." value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />

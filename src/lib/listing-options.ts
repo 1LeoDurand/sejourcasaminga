@@ -50,3 +50,13 @@ export function cleanStringList(list: unknown): string[] {
   }
   return out;
 }
+
+// "Who offers this stay?" - wording for the collective_relationship enum (values unchanged).
+export const RELATIONSHIP_QUESTION = "Qui propose ce séjour ?";
+
+export const RELATIONSHIP_OPTIONS: { value: "personal" | "known_by_collective" | "collective_supported" | "collective_run"; label: string; help: string }[] = [
+  { value: "personal", label: "Moi, à titre personnel", help: "Ma chambre ou mon logement ; le collectif n'intervient pas dans l'accueil." },
+  { value: "known_by_collective", label: "Moi, le collectif est au courant", help: "Je propose ce séjour moi-même et les autres membres du lieu sont informés." },
+  { value: "collective_supported", label: "Moi, avec le soutien du collectif", help: "Le collectif m'aide pour l'accueil (draps, repas, présence sur place...)." },
+  { value: "collective_run", label: "Le collectif du lieu", help: "Le séjour est géré par le collectif ; les demandes sont traitées ensemble." },
+];

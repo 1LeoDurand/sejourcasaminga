@@ -28,10 +28,10 @@ export const LISTING_TYPE_LABELS: Record<ListingType, string> = LISTING_TYPE_ORD
 );
 
 export const RELATIONSHIP_LABELS: Record<CollectiveRelationship, string> = {
-  personal: "Annonce personnelle",
-  known_by_collective: "Connue du collectif",
-  collective_supported: "Soutenue par le collectif",
-  collective_run: "Gérée par le collectif",
+  personal: "À titre personnel",
+  known_by_collective: "Collectif informé",
+  collective_supported: "Avec le soutien du collectif",
+  collective_run: "Géré par le collectif",
 };
 
 export const VALUE_TAGS = [
