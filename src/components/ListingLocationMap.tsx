@@ -4,9 +4,23 @@ import "leaflet/dist/leaflet.css";
 import { MapPin, Loader2 } from "lucide-react";
 
 type GeoPoint = { lat: number; lon: number };
-type GeoCache = Record<string, GeoPoint | null>;
+type GeoLevel = "city" | "region" | "country";
+type GeoResult = { point: GeoPoint; level: GeoLevel };
+// A failed lookup (result null) is cached only for NULL_TTL_MS so a transient
+// miss or a later Nominatim improvement is not remembered forever.
+type GeoEntry = { result: GeoResult | null; ts: number };
+type GeoCache = Record<string, GeoEntry>;
 
-const CACHE_KEY = "casaminga.geocache.v1";
+const CACHE_KEY = "casaminga.geocache.v2";
+const NULL_TTL_MS = 24 * 60 * 60 * 1000;
+// Nominatim usage policy: at most one request per second
+const NOMINATIM_DELAY_MS = 1100;
+
+const LEVEL_VIEW: Record<GeoLevel, { zoom: number; radius: number | null }> = {
+  city: { zoom: 13, radius: 1200 },
+  region: { zoom: 9, radius: 15000 },
+  country: { zoom: 6, radius: null },
+};
 
 const readCache = (): GeoCache => {
   try {
@@ -24,6 +38,8 @@ const writeCache = (c: GeoCache) => {
   }
 };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function geocode(query: string): Promise<GeoPoint | null> {
   try {
     const res = await fetch(
@@ -39,6 +55,29 @@ async function geocode(query: string): Promise<GeoPoint | null> {
   } catch {
     return null;
   }
+}
+
+/** Tries city+region+country, then region+country, then country alone (sequentially). */
+async function geocodeWithFallback(
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+): Promise<GeoResult | null> {
+  const attempts: { query: string; level: GeoLevel }[] = [];
+  const add = (parts: (string | null | undefined)[], level: GeoLevel) => {
+    const query = parts.filter(Boolean).join(", ");
+    if (query && !attempts.some((a) => a.query === query)) attempts.push({ query, level });
+  };
+  if (city) add([city, region, country], "city");
+  if (region) add([region, country], "region");
+  if (country) add([country], "country");
+
+  for (let i = 0; i < attempts.length; i++) {
+    if (i > 0) await sleep(NOMINATIM_DELAY_MS);
+    const point = await geocode(attempts[i].query);
+    if (point) return { point, level: attempts[i].level };
+  }
+  return null;
 }
 
 /**
@@ -58,7 +97,7 @@ export default function ListingLocationMap({
   label?: string | null;
 }) {
   const query = [city, region, country].filter(Boolean).join(", ");
-  const [point, setPoint] = useState<GeoPoint | null>(null);
+  const [geo, setGeo] = useState<GeoResult | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,23 +107,28 @@ export default function ListingLocationMap({
     }
     let cancelled = false;
     const cache = readCache();
-    if (query in cache) {
-      setPoint(cache[query]);
+    const hit = cache[query];
+    if (hit && (hit.result || Date.now() - hit.ts < NULL_TTL_MS)) {
+      setGeo(hit.result);
       setLoading(false);
       return;
     }
     setLoading(true);
-    geocode(query).then((r) => {
+    geocodeWithFallback(city, region, country).then((r) => {
       if (cancelled) return;
-      const next = { ...readCache(), [query]: r };
-      writeCache(next);
-      setPoint(r);
+      writeCache({ ...readCache(), [query]: { result: r, ts: Date.now() } });
+      setGeo(r);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [query]);
+  }, [query, city, region, country]);
+
+  const point = geo?.point ?? null;
+  const view = LEVEL_VIEW[geo?.level ?? "city"];
+  const precision =
+    geo?.level === "region" ? " au niveau de la région" : geo?.level === "country" ? " au niveau du pays" : "";
 
   const displayLabel = label || [city, region].filter(Boolean).join(", ") || country || "";
 
@@ -104,8 +148,9 @@ export default function ListingLocationMap({
           </div>
         ) : point ? (
           <MapContainer
+            key={`${point.lat},${point.lon},${view.zoom}`}
             center={[point.lat, point.lon]}
-            zoom={13}
+            zoom={view.zoom}
             scrollWheelZoom={false}
             className="h-full w-full"
           >
@@ -113,16 +158,18 @@ export default function ListingLocationMap({
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <Circle
-              center={[point.lat, point.lon]}
-              radius={1200}
-              pathOptions={{
-                color: "hsl(42 85% 55%)",
-                fillColor: "hsl(42 85% 62%)",
-                fillOpacity: 0.25,
-                weight: 1.5,
-              }}
-            />
+            {view.radius && (
+              <Circle
+                center={[point.lat, point.lon]}
+                radius={view.radius}
+                pathOptions={{
+                  color: "hsl(42 85% 55%)",
+                  fillColor: "hsl(42 85% 62%)",
+                  fillOpacity: 0.25,
+                  weight: 1.5,
+                }}
+              />
+            )}
           </MapContainer>
         ) : (
           <div className="flex h-full items-center justify-center bg-muted/40 text-sm text-muted-foreground">
@@ -134,7 +181,7 @@ export default function ListingLocationMap({
       {displayLabel && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
           <MapPin className="h-3.5 w-3.5" />
-          {displayLabel} : localisation approximative pour préserver la confidentialité de l'hôte.
+          {displayLabel} : localisation approximative{precision} pour préserver la confidentialité de l'hôte.
         </p>
       )}
     </div>
