@@ -69,6 +69,12 @@ const Hospitality = () => {
               </Button>
             </Link>
           </div>
+          <Link
+            to="/comment-fonctionnent-les-points"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            {t("hospitality.ctaPoints")} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </section>
       </main>
       <Footer />

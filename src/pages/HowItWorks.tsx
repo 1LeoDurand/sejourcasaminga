@@ -108,6 +108,12 @@ const HowItWorks = () => {
           <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
             {t("howItWorks.modelBody")}
           </p>
+          <Link
+            to="/comment-fonctionnent-les-points"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            {t("howItWorks.pointsLink")} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </section>
 

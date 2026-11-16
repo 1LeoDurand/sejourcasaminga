@@ -34,6 +34,7 @@ const ResourceDetail = lazy(() => import("./pages/ResourceDetail.tsx"));
 const About = lazy(() => import("./pages/About.tsx"));
 const Author = lazy(() => import("./pages/Author.tsx"));
 const Hospitality = lazy(() => import("./pages/Hospitality.tsx"));
+const PointsExplained = lazy(() => import("./pages/PointsExplained.tsx"));
 const Charter = lazy(() => import("./pages/Charter.tsx"));
 const Contact = lazy(() => import("./pages/Contact.tsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.tsx"));
@@ -116,6 +117,7 @@ const App = () => (
               <Route path="/a-propos" element={<About />} />
               <Route path="/auteur" element={<Author />} />
               <Route path="/hospitalite" element={<Hospitality />} />
+              <Route path="/comment-fonctionnent-les-points" element={<PointsExplained />} />
               <Route path="/charte" element={<Charter />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/aide" element={<Aide />} />

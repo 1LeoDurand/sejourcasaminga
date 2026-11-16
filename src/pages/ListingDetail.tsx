@@ -785,6 +785,9 @@ const ListingDetail = () => {
                 <p className="font-medium">{t("points.tooltipTitle")}</p>
                 <p className="text-xs">{t("points.tooltipBody")}</p>
                 <p className="mt-1 text-xs">{t("points.suggestedShort", { value: estimatedPoints })}</p>
+                <Link to="/comment-fonctionnent-les-points" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+                  {t("points.howCalculated")}
+                </Link>
               </PopoverContent>
             </Popover>
           </div>
