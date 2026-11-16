@@ -16,6 +16,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { toast } from "@/hooks/use-toast";
 import { RELATIONSHIP_LABELS } from "@/data/demo";
 import { LISTING_TYPE_META, LISTING_TYPE_ORDER } from "@/lib/listing-types";
+import ChipChecklist from "@/components/ChipChecklist";
+import { HOUSE_RULE_OPTIONS, HIGHLIGHT_OPTIONS, cleanStringList } from "@/lib/listing-options";
 import PointsValueField from "@/components/PointsValueField";
 import { suggestPointsPerNight } from "@/lib/points-valuation";
 import SEO from "@/components/SEO";
@@ -63,6 +65,8 @@ const CreateListing = () => {
   const [collectiveAccess, setCollectiveAccess] = useState("");
   const [interactionLevel, setInteractionLevel] = useState("");
   const [availabilityNotes, setAvailabilityNotes] = useState("");
+  const [highlights, setHighlights] = useState<string[]>([]);
+  const [rules, setRules] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Toggle a single exchange mode in/out of the accepted list
@@ -101,6 +105,8 @@ const CreateListing = () => {
         collective_access: collectiveAccess,
         interaction_level: interactionLevel,
         availability_notes: availabilityNotes,
+        highlights: cleanStringList(highlights),
+        practical_rules: cleanStringList(rules),
       } as any);
 
       toast({ title: "Séjour créé !", description: "Indiquez maintenant vos disponibilités." });
@@ -267,6 +273,16 @@ const CreateListing = () => {
           <div>
             <Label htmlFor="interaction">Niveau d'interaction</Label>
             <Input id="interaction" placeholder="ex: Optionnel, apéro du vendredi" value={interactionLevel} onChange={(e) => setInteractionLevel(e.target.value)} />
+          </div>
+          <div>
+            <Label>Points forts</Label>
+            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">Cochez ce que les voyageurs vont adorer (6 au maximum).</p>
+            <ChipChecklist options={HIGHLIGHT_OPTIONS} value={highlights} onChange={setHighlights} addLabel="Ajouter un point fort" max={6} />
+          </div>
+          <div>
+            <Label>Règles de la maison</Label>
+            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">Cochez les règles qui s'appliquent chez vous.</p>
+            <ChipChecklist options={HOUSE_RULE_OPTIONS} value={rules} onChange={setRules} addLabel="Ajouter une règle" />
           </div>
           <div>
             <Label htmlFor="availability">Précisions sur les disponibilités (facultatif)</Label>

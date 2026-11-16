@@ -30,6 +30,7 @@ import SEO from "@/components/SEO";
 import { breadcrumbLd } from "@/lib/structured-data";
 import ListingCard from "@/components/ListingCard";
 import { RELATIONSHIP_LABELS } from "@/data/demo";
+import { cleanStringList } from "@/lib/listing-options";
 import { listingTypeMeta, listingTypeLabel } from "@/lib/listing-types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCreateExchangeRequest, stayPointsCost } from "@/hooks/use-exchange-requests";
@@ -345,14 +346,15 @@ function ReviewsSection({ placeId, listingTitle }: { placeId: string; listingTit
 // ─── Highlights ──────────────────────────────────────────────────────────────
 
 function HighlightsSection({ highlights }: { highlights: string[] | null }) {
-  if (!highlights || highlights.length === 0) return null;
+  const items = cleanStringList(highlights);
+  if (items.length === 0) return null;
   return (
     <div className="cm-stripes mt-8 rounded-[20px] p-6">
       <h2 className="text-[19px] font-bold text-foreground mb-4">
         Ce que vous allez adorer
       </h2>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {highlights.map((h, i) => (
+        {items.map((h, i) => (
           <li key={i} className="flex items-start gap-2 text-sm font-medium text-foreground">
             <span className="text-olive font-extrabold">✓</span>
             <span>{h}</span>
@@ -366,7 +368,8 @@ function HighlightsSection({ highlights }: { highlights: string[] | null }) {
 // ─── House Rules ─────────────────────────────────────────────────────────────
 
 function HouseRulesSection({ rules }: { rules: string[] | null }) {
-  if (!rules || rules.length === 0) return null;
+  const items = cleanStringList(rules);
+  if (items.length === 0) return null;
   return (
     <div className="mt-8">
       <h2 className="text-lg text-foreground mb-3 flex items-center gap-2">
@@ -374,7 +377,7 @@ function HouseRulesSection({ rules }: { rules: string[] | null }) {
         Règles de la maison
       </h2>
       <div className="rounded-xl border bg-card divide-y">
-        {rules.map((r, i) => (
+        {items.map((r, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3 text-sm text-foreground">
             <span className="h-2 w-2 rounded-full bg-primary/60 shrink-0" />
             {r}

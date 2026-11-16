@@ -16,6 +16,8 @@ const EXCHANGE_MODE_OPTIONS: { value: string; label: string }[] = [
   { value: "points", label: "Réglé en points" },
   { value: "other", label: "Autre arrangement" },
 ];
+import ChipChecklist from "@/components/ChipChecklist";
+import { HOUSE_RULE_OPTIONS, HIGHLIGHT_OPTIONS, cleanStringList } from "@/lib/listing-options";
 import AvailabilityPicker from "@/components/AvailabilityPicker";
 import PhotoManager from "@/components/PhotoManager";
 import VideoEmbedField from "@/components/VideoEmbedField";
@@ -147,6 +149,9 @@ const EditListing = () => {
     try {
       const payload = {
         ...form,
+        // Strip blank / whitespace-only entries before saving
+        highlights: cleanStringList(form.highlights),
+        practical_rules: cleanStringList(form.practical_rules),
         points_suggested: suggestPointsPerNight({
           capacity: form.capacity,
           listingType: form.listing_type,
@@ -286,82 +291,29 @@ const EditListing = () => {
           <section className="rounded-xl border bg-card p-5 space-y-4">
             <div>
               <h2 className="text-base font-serif text-foreground">Points forts</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Ce que les voyageurs vont adorer (max 6)</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Cochez ce que les voyageurs vont adorer (6 au maximum)</p>
             </div>
-            <div className="space-y-2">
-              {form.highlights.map((h, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <Input
-                    value={h}
-                    onChange={(e) => {
-                      const next = [...form.highlights];
-                      next[i] = e.target.value;
-                      set("highlights", next);
-                    }}
-                    placeholder={`Point fort ${i + 1}`}
-                    className="flex-1"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => set("highlights", form.highlights.filter((_, j) => j !== i))}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-              {form.highlights.length < 6 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => set("highlights", [...form.highlights, ""])}
-                >
-                  <Plus className="h-4 w-4 mr-1" /> Ajouter un point fort
-                </Button>
-              )}
-            </div>
+            <ChipChecklist
+              options={HIGHLIGHT_OPTIONS}
+              value={form.highlights}
+              onChange={(v) => set("highlights", v)}
+              addLabel="Ajouter un point fort"
+              max={6}
+            />
           </section>
 
           {/* House rules */}
           <section className="rounded-xl border bg-card p-5 space-y-4">
             <div>
               <h2 className="text-base font-serif text-foreground">Règles de la maison</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Règles pratiques pour les voyageurs</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Cochez les règles qui s'appliquent chez vous</p>
             </div>
-            <div className="space-y-2">
-              {form.practical_rules.map((r, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <Input
-                    value={r}
-                    onChange={(e) => {
-                      const next = [...form.practical_rules];
-                      next[i] = e.target.value;
-                      set("practical_rules", next);
-                    }}
-                    placeholder={`ex: Animaux bienvenus`}
-                    className="flex-1"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => set("practical_rules", form.practical_rules.filter((_, j) => j !== i))}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => set("practical_rules", [...form.practical_rules, ""])}
-              >
-                <Plus className="h-4 w-4 mr-1" /> Ajouter une règle
-              </Button>
-            </div>
+            <ChipChecklist
+              options={HOUSE_RULE_OPTIONS}
+              value={form.practical_rules}
+              onChange={(v) => set("practical_rules", v)}
+              addLabel="Ajouter une règle"
+            />
           </section>
 
           {/* FAQ */}
