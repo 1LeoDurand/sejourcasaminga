@@ -957,7 +957,7 @@
     "perNight": "{{value}} pts/noche",
     "tooltipTitle": "Valor estimado en puntos",
     "tooltipBody": "Estimado a partir de las plazas, el tipo de estancia y el atractivo del lugar.",
-    "suggestedShort": "sugerido {{value}} GP",
+    "suggestedShort": "sugerido {{value}} pts",
     "howCalculated": "¿Cómo se calculan los puntos?"
   },
   "attraction": {

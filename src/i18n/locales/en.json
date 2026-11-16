@@ -957,7 +957,7 @@
     "perNight": "{{value}} pts/night",
     "tooltipTitle": "Estimated value in points",
     "tooltipBody": "Estimated from sleeping capacity, stay type and the place's attractiveness.",
-    "suggestedShort": "suggested {{value}} GP",
+    "suggestedShort": "suggested {{value}} pts",
     "howCalculated": "How are points calculated?"
   },
   "attraction": {

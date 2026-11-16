@@ -18,7 +18,7 @@ import {
 
 // How members earn points (pedagogy block) — labels resolved via i18n at render.
 const EARN_WAYS = [
-  { icon: "✨", key: "earnProfile", points: "+10" },
+  { icon: "✨", key: "earnProfile", points: "+100" },
   { icon: "🏡", key: "earnPlace", points: "+30" },
   { icon: "🛏️", key: "earnListing", points: "+20" },
   { icon: "📅", key: "earnAvailability", points: "+10" },
