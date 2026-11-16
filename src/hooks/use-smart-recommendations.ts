@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { matchesAnyRegionPref } from "@/lib/geo-regions";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "./use-user-preferences";
 
@@ -70,7 +71,7 @@ export function useSmartRecommendations(userId: string | undefined, limit = 6) {
       setLoading(true);
       const { data, error } = await supabase
         .from("places")
-        .select("id,name,city,region,type,image,images,values")
+        .select("id,name,city,region,country,type,image,images,values")
         .eq("published", true)
         .eq("is_visible", true)
         .limit(60);
@@ -82,7 +83,7 @@ export function useSmartRecommendations(userId: string | undefined, limit = 6) {
       const scored: ScoredPlace[] = (data || []).map((p: any) => {
         const pv: string[] = p.values || [];
         const valueOverlap = pv.filter((v) => userValues.includes(v)).length;
-        const regionMatch = userRegions.length && userRegions.includes(p.region) ? 1 : 0;
+        const regionMatch = userRegions.length && matchesAnyRegionPref(userRegions, { region: p.region, country: p.country }) ? 1 : 0;
         const typeMatch = userTypes.length && userTypes.includes(p.type) ? 1 : 0;
         const score = valueOverlap * 3 + regionMatch + typeMatch;
         const maxValueScore = Math.max(1, userValues.length);

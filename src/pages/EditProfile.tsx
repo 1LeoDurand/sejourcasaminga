@@ -15,13 +15,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { useUserPreferences, useUpsertUserPreferences, HABITAT_TYPE_OPTIONS, STAY_DURATION_OPTIONS } from "@/hooks/use-user-preferences";
 import { VALUE_TAGS } from "@/data/demo";
-import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { computeCompletion, completionColor, COMPLETION_LABELS, type CompletionField } from "@/lib/profile-completion";
 import { Progress } from "@/components/ui/progress";
 import SEO from "@/components/SEO";
 import LanguagePicker from "@/components/LanguagePicker";
+import RegionPicker from "@/components/RegionPicker";
 
 const EditProfile = () => {
   const { t } = useTranslation();
@@ -40,23 +40,6 @@ const EditProfile = () => {
     preferred_values: [] as string[],
     preferred_regions: [] as string[],
     desired_stay_duration: "",
-  });
-
-  // Fetch distinct regions from places for the region picker
-  const { data: regionOptions } = useQuery({
-    queryKey: ["distinct-place-regions"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("places")
-        .select("region")
-        .eq("published", true)
-        .not("region", "is", null)
-        .limit(500);
-      if (error) throw error;
-      const set = new Set<string>();
-      (data || []).forEach((p: any) => p.region && set.add(p.region));
-      return [...set].sort();
-    },
   });
 
   const [form, setForm] = useState({
@@ -104,7 +87,7 @@ const EditProfile = () => {
     }
   }, [prefs]);
 
-  const togglePref = (key: "preferred_habitat_types" | "preferred_values" | "preferred_regions", v: string) =>
+  const togglePref = (key: "preferred_habitat_types" | "preferred_values", v: string) =>
     setPrefForm((f) => ({
       ...f,
       [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v],
@@ -358,26 +341,16 @@ const EditProfile = () => {
               </div>
             </div>
 
-            {regionOptions && regionOptions.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label className="block">{t("editProfile.regionsLabel")}</Label>
-                  {fieldOk("regions")}
-                </div>
-                <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                  {regionOptions.map((r) => {
-                    const id = `pref-region-${r}`;
-                    const checked = prefForm.preferred_regions.includes(r);
-                    return (
-                      <label key={r} htmlFor={id} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50 cursor-pointer">
-                        <Checkbox id={id} checked={checked} onCheckedChange={() => togglePref("preferred_regions", r)} />
-                        <span className="select-none truncate">{r}</span>
-                      </label>
-                    );
-                  })}
-                </div>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label className="block">{t("editProfile.regionsLabel")}</Label>
+                {fieldOk("regions")}
               </div>
-            )}
+              <RegionPicker
+                value={prefForm.preferred_regions}
+                onChange={(preferred_regions) => setPrefForm((f) => ({ ...f, preferred_regions }))}
+              />
+            </div>
 
             <div>
               <Label className="mb-2 block">{t("editProfile.stayDuration")}</Label>
