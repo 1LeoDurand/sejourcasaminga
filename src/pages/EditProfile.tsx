@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { computeCompletion, completionColor, COMPLETION_LABELS, type CompletionField } from "@/lib/profile-completion";
 import { Progress } from "@/components/ui/progress";
 import SEO from "@/components/SEO";
+import LanguagePicker from "@/components/LanguagePicker";
 
 const EditProfile = () => {
   const { t } = useTranslation();
@@ -70,7 +71,6 @@ const EditProfile = () => {
     frequency: "weekly" as "weekly" | "biweekly" | "monthly" | "never",
     preferred_day: 1,
   });
-  const [newLang, setNewLang] = useState("");
 
   useEffect(() => {
     if (profile) {
@@ -135,16 +135,6 @@ const EditProfile = () => {
   };
 
   const set = (key: string, value: any) => setForm((f) => ({ ...f, [key]: value }));
-
-  const addLanguage = () => {
-    if (!newLang.trim()) return;
-    setForm((f) => ({ ...f, languages: [...f.languages, newLang.trim()] }));
-    setNewLang("");
-  };
-
-  const removeLanguage = (index: number) => {
-    setForm((f) => ({ ...f, languages: f.languages.filter((_, i) => i !== index) }));
-  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -318,23 +308,7 @@ const EditProfile = () => {
               <h2 className="text-base font-serif text-foreground">{t("editProfile.languages")}</h2>
               {fieldOk("languages")}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {form.languages.map((lang, i) => (
-                <span key={i} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs">
-                  {lang}
-                  <button onClick={() => removeLanguage(i)} className="hover:text-destructive">×</button>
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={newLang}
-                onChange={(e) => setNewLang(e.target.value)}
-                placeholder={t("editProfile.addLanguage")}
-                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLanguage())}
-              />
-              <Button type="button" variant="outline" size="sm" onClick={addLanguage}>+</Button>
-            </div>
+            <LanguagePicker value={form.languages} onChange={(languages) => setForm((f) => ({ ...f, languages }))} />
           </section>
 
           {/* ─── Préférences de lieux ─── */}

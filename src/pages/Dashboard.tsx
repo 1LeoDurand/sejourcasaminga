@@ -1,4 +1,5 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { displayLanguage } from "@/lib/languages";
 import SEO from "@/components/SEO";
 import placePlaceholder from "@/assets/place-placeholder.webp";
 import { Button } from "@/components/ui/button";
@@ -384,7 +385,7 @@ function ProfileTab({
             {profile?.languages && profile.languages.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">
                 {profile.languages.map((l: string, i: number) => (
-                  <Badge key={i} variant="secondary" className="text-[10px] px-1.5 py-0">{l}</Badge>
+                  <Badge key={i} variant="secondary" className="text-[10px] px-1.5 py-0">{displayLanguage(l)}</Badge>
                 ))}
               </div>
             )}

@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router-dom";
+import { displayLanguage } from "@/lib/languages";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -129,7 +130,7 @@ const MemberProfile = () => {
             {languages.length > 0 && (
               <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <LanguagesIcon className="h-4 w-4" />
-                {languages.join(" · ")}
+                {languages.map(displayLanguage).join(" · ")}
               </div>
             )}
           </div>
