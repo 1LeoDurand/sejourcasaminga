@@ -32,6 +32,24 @@ export function useFavorites(userId: string | undefined) {
   });
 }
 
+// Lightweight set of favorited listing ids, shared by every card in a list.
+// The key extends ["favorites", userId] so invalidating that prefix refreshes it too.
+export function useFavoriteIds(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["favorites", userId, "ids"],
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("favorites")
+        .select("listing_id")
+        .eq("user_id", userId!);
+      if (error) throw error;
+      return (data || []).map((r) => r.listing_id as string);
+    },
+  });
+}
+
 export function useIsFavorited(userId: string | undefined, listingId: string | undefined) {
   return useQuery({
     queryKey: ["favorite", userId, listingId],
@@ -76,7 +94,22 @@ export function useToggleFavorite() {
       if (error) throw error;
       return { favorited: true };
     },
-    onSuccess: (_d, vars) => {
+    // Optimistic update of the shared id set so the heart flips instantly
+    onMutate: async (vars) => {
+      const key = ["favorites", vars.userId, "ids"];
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<string[]>(key);
+      qc.setQueryData<string[]>(key, (old = []) =>
+        vars.currentlyFavorited
+          ? old.filter((id) => id !== vars.listingId)
+          : old.includes(vars.listingId) ? old : [...old, vars.listingId],
+      );
+      return { previous, key };
+    },
+    onError: (_e, _vars, ctx) => {
+      if (ctx) qc.setQueryData(ctx.key, ctx.previous);
+    },
+    onSettled: (_d, _e, vars) => {
       qc.invalidateQueries({ queryKey: ["favorites", vars.userId] });
       qc.invalidateQueries({ queryKey: ["favorite", vars.userId, vars.listingId] });
     },

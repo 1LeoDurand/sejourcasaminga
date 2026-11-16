@@ -1,4 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFavoriteIds, useToggleFavorite } from "@/hooks/use-favorites";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Users, Heart, Star, BadgeCheck, Coins } from "lucide-react";
 import { RELATIONSHIP_LABELS } from "@/data/demo";
@@ -27,7 +30,12 @@ interface Props {
 const FALLBACK_IMG = listingPlaceholder;
 
 const ListingCard = ({ listing }: Props) => {
-  const [liked, setLiked] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  // One cached query for the whole list, not one request per card
+  const { data: favoriteIds } = useFavoriteIds(user?.id);
+  const toggleFavorite = useToggleFavorite();
+  const liked = !!favoriteIds?.includes(listing.id);
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const place = listing.places;
@@ -130,7 +138,20 @@ const ListingCard = ({ listing }: Props) => {
 
         {/* Favorite */}
         <button
-          onClick={(e) => { e.preventDefault(); setLiked(!liked); }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!user) {
+              toast("Connectez-vous pour garder des lieux de côté", {
+                action: { label: "Se connecter", onClick: () => navigate("/auth") },
+              });
+              return;
+            }
+            toggleFavorite.mutate(
+              { userId: user.id, listingId: listing.id, currentlyFavorited: liked },
+              { onError: () => toast.error("Impossible de mettre à jour vos favoris") },
+            );
+          }}
           className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-white drop-shadow-md transition-transform hover:scale-110"
           aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
         >
