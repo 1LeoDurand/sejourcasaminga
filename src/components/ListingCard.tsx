@@ -97,7 +97,9 @@ const ListingCard = ({ listing }: Props) => {
             {typeLabel}
           </div>
         )}
-        <Carousel setApi={setApi} opts={{ loop: photos.length > 1 }} className="w-full">
+        {/* watchDrag is off so a horizontal swipe on a photo scrolls the surrounding list;
+            photos change with the arrows (always visible on touch devices). */}
+        <Carousel setApi={setApi} opts={{ loop: photos.length > 1, watchDrag: false }} className="w-full">
           <CarouselContent>
             {photos.map((src, i) => (
               <CarouselItem key={i}>
@@ -116,8 +118,8 @@ const ListingCard = ({ listing }: Props) => {
           </CarouselContent>
           {photos.length > 1 && (
             <>
-              <CarouselPrevious className="left-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <CarouselNext className="right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <CarouselPrevious className="left-2 h-8 w-8 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100" />
+              <CarouselNext className="right-2 h-8 w-8 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100" />
             </>
           )}
         </Carousel>
