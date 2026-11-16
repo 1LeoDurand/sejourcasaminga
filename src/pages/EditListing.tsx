@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ const EXCHANGE_MODE_OPTIONS: { value: string; label: string }[] = [
   { value: "points", label: "Réglé en points" },
   { value: "other", label: "Autre arrangement" },
 ];
+import AvailabilityPicker from "@/components/AvailabilityPicker";
 import PhotoManager from "@/components/PhotoManager";
 import VideoEmbedField from "@/components/VideoEmbedField";
 import Navbar from "@/components/Navbar";
@@ -43,6 +44,9 @@ const EditListing = () => {
   const { data: listing, isLoading } = useListing(id);
   const { data: place } = usePlace((listing as any)?.place_id);
   const qc = useQueryClient();
+  const [searchParams] = useSearchParams();
+  // Set by CreateListing: the calendar is the next step after publishing.
+  const fromCreate = searchParams.get("dispos") === "1";
 
   // Linked place drives the points suggestion (attractiveness + shared amenities).
   const amenitiesCount = (place as any)?.shared_amenities?.length ?? 0;
@@ -71,6 +75,13 @@ const EditListing = () => {
     faq: [] as { q: string; a: string }[],
   });
   const [saving, setSaving] = useState(false);
+
+  // Bring the calendar into view when arriving right after creation.
+  useEffect(() => {
+    if (fromCreate && !isLoading && listing) {
+      document.getElementById("section-availability")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [fromCreate, isLoading, listing]);
 
   useEffect(() => {
     if (listing) {
@@ -434,11 +445,22 @@ const EditListing = () => {
             </div>
           </section>
 
-          <section className="rounded-xl border bg-card p-5 space-y-4">
-            <h2 className="text-base font-serif text-foreground">Disponibilité</h2>
+          <section id="section-availability" className="scroll-mt-24 rounded-xl border bg-card p-5 space-y-4">
+            <h2 className="text-base font-serif text-foreground">Disponibilités</h2>
+            {fromCreate && (
+              <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-foreground">
+                Indiquez maintenant vos disponibilités : votre séjour est publié, il ne manque que vos dates.
+              </div>
+            )}
+            {id && <AvailabilityPicker listingId={id} />}
             <div>
-              <Label>Notes de disponibilité</Label>
-              <Textarea value={form.availability_notes} onChange={(e) => set("availability_notes", e.target.value)} rows={2} />
+              <Label>Précisions (facultatif)</Label>
+              <Textarea
+                value={form.availability_notes}
+                onChange={(e) => set("availability_notes", e.target.value)}
+                rows={2}
+                placeholder="ex. : une semaine sur deux"
+              />
             </div>
             <div className="flex items-center justify-between">
               <Label className="text-sm">Actuellement disponible</Label>

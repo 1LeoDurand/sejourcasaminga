@@ -103,8 +103,9 @@ const CreateListing = () => {
         availability_notes: availabilityNotes,
       } as any);
 
-      toast({ title: "Séjour créé !", description: `"${title}" est maintenant visible.` });
-      navigate(`/listing/${listing.id}`);
+      toast({ title: "Séjour créé !", description: "Indiquez maintenant vos disponibilités." });
+      // Availabilities need an existing listing id: continue on the edit page, calendar first.
+      navigate(`/edit-listing/${listing.id}?dispos=1`);
     } catch (error: any) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
     } finally {
@@ -268,8 +269,9 @@ const CreateListing = () => {
             <Input id="interaction" placeholder="ex: Optionnel, apéro du vendredi" value={interactionLevel} onChange={(e) => setInteractionLevel(e.target.value)} />
           </div>
           <div>
-            <Label htmlFor="availability">Disponibilité</Label>
-            <Textarea id="availability" placeholder="ex: Disponible juillet-août et week-ends" value={availabilityNotes} onChange={(e) => setAvailabilityNotes(e.target.value)} rows={2} />
+            <Label htmlFor="availability">Précisions sur les disponibilités (facultatif)</Label>
+            <p className="mt-0.5 mb-1 text-xs text-muted-foreground">Vous choisirez vos dates sur un calendrier juste après la publication.</p>
+            <Textarea id="availability" placeholder="ex. : une semaine sur deux" value={availabilityNotes} onChange={(e) => setAvailabilityNotes(e.target.value)} rows={2} />
           </div>
           <Button type="submit" className="w-full" size="lg" disabled={loading || !placeId || !title}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
