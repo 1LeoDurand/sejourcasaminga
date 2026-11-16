@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { z } from "zod";
 import { MessageCircle, X, Bug, HelpCircle, Lightbulb, Send } from "lucide-react";
@@ -31,6 +31,30 @@ const FeedbackButton = () => {
   const location = useLocation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  // Height of a visible bottom action bar (page element marked [data-mobile-action-bar]);
+  // 0 when none is shown (e.g. desktop, where those bars are hidden).
+  const [barOffset, setBarOffset] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bar = document.querySelector<HTMLElement>("[data-mobile-action-bar]");
+        // offsetHeight is 0 when the bar is display:none (lg:hidden)
+        setBarOffset(bar ? bar.offsetHeight : 0);
+      });
+    };
+    measure();
+    const observer = new MutationObserver(measure);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [location.pathname]);
   const [type, setType] = useState<FeedbackType>("bug");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -105,8 +129,9 @@ const FeedbackButton = () => {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="Envoyer un retour"
+        style={{ bottom: `calc(1.25rem + ${barOffset}px)` }}
         className={cn(
-          "fixed z-40 bottom-5 right-5 h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-lg",
+          "fixed z-40 right-5 h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-lg",
           "flex items-center justify-center hover:scale-105 transition-transform",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         )}
@@ -116,8 +141,9 @@ const FeedbackButton = () => {
 
       {open && (
         <div
+          style={{ bottom: `calc(5rem + ${barOffset}px)` }}
           className={cn(
-            "fixed z-40 bottom-20 right-5 w-[calc(100vw-2.5rem)] max-w-sm",
+            "fixed z-40 right-5 w-[calc(100vw-2.5rem)] max-w-sm",
             "bg-background border border-border rounded-2xl shadow-2xl p-5 animate-fade-in"
           )}
         >

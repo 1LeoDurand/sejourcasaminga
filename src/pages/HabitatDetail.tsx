@@ -733,7 +733,7 @@ const HabitatDetail = () => {
       {(hasListings || p.contact_enabled) && (
         <>
           <div className="h-20 lg:hidden" />
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur px-4 py-3 lg:hidden">
+          <div data-mobile-action-bar className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur px-4 py-3 lg:hidden">
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{place.name}</p>
