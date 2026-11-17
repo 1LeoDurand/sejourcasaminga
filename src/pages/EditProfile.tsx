@@ -22,6 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import SEO from "@/components/SEO";
 import LanguagePicker from "@/components/LanguagePicker";
 import RegionPicker from "@/components/RegionPicker";
+import AvatarCropDialog from "@/components/AvatarCropDialog";
 
 const EditProfile = () => {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ const EditProfile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   const [prefForm, setPrefForm] = useState({
     preferred_habitat_types: [] as string[],
@@ -93,9 +95,27 @@ const EditProfile = () => {
       [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v],
     }));
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const closeCrop = () => {
+    setCropSrc((src) => {
+      if (src) URL.revokeObjectURL(src);
+      return null;
+    });
+  };
+
+  // Picking a file opens the crop dialog; the upload happens once the user confirms the framing.
+  const handleAvatarPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user) return;
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") {
+      toast({ title: t("editProfile.uploadError"), description: t("editProfile.cropUnsupported"), variant: "destructive" });
+      return;
+    }
+    setCropSrc(URL.createObjectURL(file));
+  };
+
+  const handleAvatarUpload = async (file: File) => {
+    if (!user) return;
     setUploading(true);
     try {
       const compressed = await compressImage(file, { maxDim: 512 });
@@ -110,6 +130,7 @@ const EditProfile = () => {
       setAvatarUrl(url);
       await updateProfile.mutateAsync({ userId: user.id, updates: { avatar_url: url } });
       toast({ title: t("editProfile.photoUpdated") });
+      closeCrop();
     } catch (err: any) {
       toast({ title: t("editProfile.uploadError"), description: err.message, variant: "destructive" });
     } finally {
@@ -252,9 +273,15 @@ const EditProfile = () => {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={handleAvatarUpload}
+                onChange={handleAvatarPick}
               />
             </div>
+            <AvatarCropDialog
+              imageSrc={cropSrc}
+              saving={uploading}
+              onCancel={closeCrop}
+              onConfirm={handleAvatarUpload}
+            />
             <p className="text-xs text-muted-foreground">{t("editProfile.changePhoto")}</p>
             {fieldOk("photo")}
           </section>
