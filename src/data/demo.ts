@@ -78,7 +78,7 @@ export const PLACE_OFFERINGS = [
  * Before public launch: set this to `false` (or replace DEMO_TESTIMONIALS with
  * real, consented testimonials) so no fictional reviews appear in production.
  */
-export const SHOW_DEMO_TESTIMONIALS = true;
+export const SHOW_DEMO_TESTIMONIALS = false;
 
 export const DEMO_TESTIMONIALS = [
   {

@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/drawer";
 import { Search, SlidersHorizontal, X, Loader2, MapPin, LayoutGrid, Map as MapIcon, ArrowUpDown } from "lucide-react";
 import ListingCard from "@/components/ListingCard";
+import { isDemoPlace } from "@/lib/place-status";
 import { lazy, Suspense } from "react";
 const ListingsMap = lazy(() => import("@/components/ListingsMap"));
 import Navbar from "@/components/Navbar";
@@ -720,11 +721,19 @@ const Discover = () => {
                   <ListingsMap listings={sorted} />
                 </Suspense>
               ) : (
+                <>
+                {/* Say it plainly when everything on screen is an example */}
+                {sorted.every((l: any) => isDemoPlace(l.places)) && (
+                  <p className="mb-4 rounded-xl border bg-warm/60 px-4 py-3 text-sm text-muted-foreground">
+                    {t("placeStatus.examplesBanner")}
+                  </p>
+                )}
                 <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {sorted.map((l: any) => (
                     <ListingCard key={l.id} listing={l} />
                   ))}
                 </div>
+                </>
               )
             ) : (
               <div className="mt-8 text-center">

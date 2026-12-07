@@ -5,6 +5,7 @@ import { MapPin, Users, Heart } from "lucide-react";
 import { useState } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 import placePlaceholder from "@/assets/place-placeholder.webp";
+import PlaceStatusBadge from "@/components/PlaceStatusBadge";
 
 type Place = Tables<"places">;
 
@@ -25,6 +26,7 @@ const HabitatCard = ({ place }: Props) => {
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />
+          <PlaceStatusBadge place={place} className="absolute left-3 top-3" />
           <button
             onClick={(e) => { e.preventDefault(); setLiked(!liked); }}
             className="absolute right-3 top-3 rounded-full bg-background/80 p-2 backdrop-blur-sm transition-colors hover:bg-background"

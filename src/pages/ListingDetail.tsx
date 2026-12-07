@@ -47,6 +47,7 @@ import ReportButton from "@/components/ReportButton";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
 import ListingLocationMap from "@/components/ListingLocationMap";
 import AlsoViewedListings from "@/components/AlsoViewedListings";
+import PlaceStatusBadge from "@/components/PlaceStatusBadge";
 
 // ─── Phase 1 : Galerie photos ────────────────────────────────────────────────
 
@@ -752,6 +753,7 @@ const ListingDetail = () => {
         </div>
 
         <HelpLink slug="envoyer-une-demande-de-sejour" className="mb-2" />
+        <PlaceStatusBadge place={place} variant="notice" className="mb-3" />
         <h1 className="font-serif text-3xl md:text-[38px] font-extrabold tracking-[-0.03em] leading-[1.05] text-foreground">{listing.title}</h1>
         {typeMeta && (
           <p className="mt-1.5 text-sm text-muted-foreground">{typeMeta.shortDescription}</p>

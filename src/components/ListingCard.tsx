@@ -14,6 +14,7 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import type { Tables } from "@/integrations/supabase/types";
 import listingPlaceholder from "@/assets/listing-placeholder.webp";
+import PlaceStatusBadge from "@/components/PlaceStatusBadge";
 
 type ListingWithPlace = Tables<"listings"> & {
   places: Tables<"places"> | null;
@@ -91,12 +92,16 @@ const ListingCard = ({ listing }: Props) => {
       {/* Image */}
       <div className="relative">
         {/* Listing type badge — icon + label, readable in light & dark */}
-        {typeMeta && (
-          <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
-            {TypeIcon && <TypeIcon className="h-3.5 w-3.5 text-primary" />}
-            {typeLabel}
-          </div>
-        )}
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
+          {typeMeta && (
+            <div className="flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+              {TypeIcon && <TypeIcon className="h-3.5 w-3.5 text-primary" />}
+              {typeLabel}
+            </div>
+          )}
+          {/* Example listings and unclaimed places are always labelled as such */}
+          <PlaceStatusBadge place={place} />
+        </div>
         {/* watchDrag is off so a horizontal swipe on a photo scrolls the surrounding list;
             photos change with the arrows (always visible on touch devices). */}
         <Carousel setApi={setApi} opts={{ loop: photos.length > 1, watchDrag: false }} className="w-full">

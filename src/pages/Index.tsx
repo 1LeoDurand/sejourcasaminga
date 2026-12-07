@@ -18,6 +18,9 @@ import placePlaceholder from "@/assets/place-placeholder.webp";
 import { useListings, listingUrl } from "@/hooks/use-listings";
 import { usePlaces } from "@/hooks/use-places";
 import { usePublicStats } from "@/hooks/use-stats";
+import { usePlaceIdsWithMembers } from "@/hooks/use-place-status";
+import { countRealPlaces, isDemoPlace } from "@/lib/place-status";
+import PlaceStatusBadge from "@/components/PlaceStatusBadge";
 import { useTranslation } from "react-i18next";
 
 /* Steps & Pillars are built inside the component to enable i18n */
@@ -29,14 +32,17 @@ const Index = () => {
   const { data: stats } = usePublicStats();
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const IMPACT = [
-    { value: stats?.habitats ?? (places?.length ?? 0), label: t("home.impactPlaces") },
-    { value: stats?.members ?? 0, label: t("home.impactMembers") },
-    { value: stats?.stays ?? (listings?.length ?? 0), label: t("home.impactStays") },
-  ];
+  const { data: placeIdsWithMembers } = usePlaceIdsWithMembers();
 
-  const listingCount = listings?.length || 0;
-  const placeCount = places?.length || 0;
+  // Public counters only count what is real: example places and their
+  // listings never inflate the numbers shown to visitors.
+  const listingCount = (listings || []).filter((l: any) => !isDemoPlace(l.places)).length;
+  const placeCount = countRealPlaces(places, placeIdsWithMembers);
+
+  const IMPACT = [
+    { value: placeCount, label: t("home.impactPlaces") },
+    { value: stats?.stays ?? 0, label: t("home.impactStays") },
+  ];
   const featured = listings?.[0];
 
   const TRUST = [
@@ -62,7 +68,7 @@ const Index = () => {
           <div className="lg:pt-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#FBEAC2] px-4 py-2 text-[13.5px] font-bold text-[#9A6A1C]">
               <span className="h-2 w-2 rounded-full bg-[#C85A33]" />
-              {t("home.heroBadge", { count: listingCount })}
+              {listingCount > 0 ? t("home.heroBadge", { count: listingCount }) : t("home.heroBadgeEmpty")}
             </span>
 
             <h1 className="mt-6 font-serif text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#2E211A] md:text-[64px]">
@@ -99,20 +105,11 @@ const Index = () => {
               </button>
             </div>
 
-            {/* Preuve sociale */}
-            <div className="mt-8 flex items-center gap-3.5">
-              <div className="flex items-center">
-                {["from-[#E8B98F] to-[#C85A33]", "from-[#F4CC63] to-[#E0A03C]", "from-[#EFE3CE] to-[#C9B79A]"].map((g, i) => (
-                  <span
-                    key={i}
-                    className={`h-9 w-9 rounded-full border-[2.5px] border-background bg-gradient-to-br ${g} ${i > 0 ? "-ml-3" : ""}`}
-                  />
-                ))}
-                <span className="-ml-3 flex h-9 w-9 items-center justify-center rounded-full border-[2.5px] border-background bg-[#2E211A] text-[12px] font-bold text-[#F4CC63]">
-                  +18
-                </span>
-              </div>
-              <p className="text-[15px] font-semibold text-[#6B5A4C]">{t("home.heroJoin", { count: placeCount })}</p>
+            {/* Preuve sociale : only real, joined places are counted */}
+            <div className="mt-8">
+              <p className="text-[15px] font-semibold text-[#6B5A4C]">
+                {placeCount > 0 ? t("home.heroJoin", { count: placeCount }) : t("home.heroJoinEmpty")}
+              </p>
             </div>
           </div>
 
@@ -157,9 +154,7 @@ const Index = () => {
                     {t("home.heroCardSub", { count: featured.capacity || 2 })}
                   </p>
                 </div>
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#FBEAC2] px-3 py-1.5 text-[13px] font-bold text-[#9A6A1C]">
-                  <Star className="h-3 w-3 fill-current" /> 4,9
-                </span>
+                <PlaceStatusBadge place={(featured as any).places} className="shrink-0" />
               </Link>
             )}
           </div>
@@ -442,7 +437,7 @@ const Index = () => {
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-primary mb-3">{t("home.impactEyebrow")}</p>
           <h2 className="text-2xl md:text-[30px] tracking-[-0.025em] text-foreground leading-snug mb-8">{t("home.impactTitle")}</h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 max-w-2xl mx-auto">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 max-w-md mx-auto">
             {IMPACT.map((s) => (
               <div key={s.label}>
                 <p className="font-serif text-3xl md:text-4xl font-semibold text-primary">{s.value}</p>

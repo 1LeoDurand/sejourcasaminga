@@ -206,6 +206,18 @@ const RecentreOn = ({ target }: { target: LatLng | null }) => {
 };
 
 // ============== Page ==============
+/** Tell Leaflet when its container changes size, otherwise tiles stay drawn for the old size. */
+function ResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
+}
+
 const MapView = () => {
   const { data: places, isLoading } = usePlaces();
   const [cache, setCache] = useState<GeoCache>(() => readCache());
@@ -458,7 +470,7 @@ const MapView = () => {
           </aside>
 
           {/* Map */}
-          <div ref={mapContainerRef} className="flex-1 relative">
+          <div ref={mapContainerRef} className={`flex-1 relative ${fullscreen ? "" : "min-h-[70dvh]"}`}>
             {(isLoading || geocoding) && (
               <div className="absolute right-3 top-3 z-[1000] flex items-center gap-2 rounded-full bg-background/95 px-3 py-1.5 text-xs shadow-sm">
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -477,6 +489,7 @@ const MapView = () => {
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               <BoundsWatcher onBounds={setBounds} />
+              <ResizeWatcher />
               <RecentreOn target={userLocation} />
               {userLocation && (
                 <>
@@ -503,7 +516,7 @@ const MapView = () => {
                 onClick={toggleFullscreen}
                 size="icon"
                 variant="secondary"
-                className="absolute top-3 left-3 z-[1000] rounded-full shadow"
+                className="absolute top-3 right-3 z-[1000] rounded-full shadow"
               >
                 <XIcon className="h-4 w-4" />
               </Button>

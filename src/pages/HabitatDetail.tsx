@@ -11,7 +11,7 @@ import {
   MapPin, Users, Heart, ArrowLeft, ExternalLink,
   Check, X as XIcon, Leaf, Baby, Dog, Accessibility, ChefHat,
   Loader2, Pencil, Calendar, TreePine, Home, Handshake,
-  UserRound, Users2, Sparkles, Mail, Star, MessageSquare, ChevronRight,
+  UserRound, Users2, Sparkles, Star, MessageSquare, ChevronRight,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,6 +35,8 @@ import { computeCompletion } from "@/lib/profile-completion";
 import { BadgeCheck } from "lucide-react";
 import { useHabitatReviews } from "@/hooks/use-habitat-reviews";
 import { useStayReviews } from "@/hooks/use-stay-reviews";
+import PlaceStatusBadge from "@/components/PlaceStatusBadge";
+import { usePlaceStatus } from "@/hooks/use-place-status";
 
 
 const ENVIRONMENT_LABELS: Record<string, string> = {
@@ -96,10 +98,15 @@ const HabitatDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: place, isLoading } = usePlace(id);
-  const { data: listings } = usePlaceListings(id);
-  const { data: members } = usePlaceMembers(id);
-  const { data: reviews } = useHabitatReviews(id, 5);
-  const { data: stayReviews } = useStayReviews(id, 10);
+  // The URL carries the slug: dependent queries need the place UUID, so they
+  // wait for the place to load instead of sending the slug as place_id (400).
+  const placeId = place?.id;
+  // Demo and unclaimed places must not also show the "claimed" badge
+  const honestStatus = usePlaceStatus(place);
+  const { data: listings } = usePlaceListings(placeId);
+  const { data: members } = usePlaceMembers(placeId);
+  const { data: reviews } = useHabitatReviews(placeId, 5);
+  const { data: stayReviews } = useStayReviews(placeId, 10);
   const [expandedReviews, setExpandedReviews] = useState<Record<string, boolean>>({});
   const [showAllStayReviews, setShowAllStayReviews] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -110,8 +117,8 @@ const HabitatDetail = () => {
   // selectedImage removed — gallery state now lives in PlaceGallery
 
   useEffect(() => {
-    if (id) trackEvent("page_view", { page: "habitat_detail", reference_id: id });
-  }, [id]);
+    if (placeId) trackEvent("page_view", { page: "habitat_detail", reference_id: placeId });
+  }, [placeId]);
   // SEO: canonicalise the URL to the slug (redirect raw-UUID visits to /habitat/{slug})
   useEffect(() => {
     const slug = (place as any)?.slug;
@@ -246,9 +253,10 @@ const HabitatDetail = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{place.type}</Badge>
                   {p.environment_type && <Badge variant="secondary">{ENVIRONMENT_LABELS[p.environment_type] || p.environment_type}</Badge>}
-                  <PlaceClaimBadge claimStatus={p.claim_status || "claimed"} isImported={p.is_imported || false} />
+                  {honestStatus === "real" && <PlaceClaimBadge claimStatus={p.claim_status || "claimed"} isImported={p.is_imported || false} />}
                   <Badge className={`text-xs border ${hostingStatus.color}`}>{hostingStatus.label}</Badge>
                 </div>
+                <PlaceStatusBadge place={place} variant="notice" className="mt-3" />
                 <h1 className="mt-2 text-3xl font-serif text-foreground">{place.name}</h1>
                 {place.short_desc && <p className="mt-1 text-muted-foreground">{place.short_desc}</p>}
                 <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
@@ -486,12 +494,6 @@ const HabitatDetail = () => {
                   <Button onClick={scrollToListings} className="w-full" size="lg">
                     <Home className="mr-2 h-4 w-4" />
                     Voir les séjours disponibles
-                  </Button>
-                )}
-                {p.contact_enabled && (
-                  <Button variant="outline" className="w-full" size="lg" onClick={scrollToListings}>
-                    <Mail className="mr-2 h-4 w-4" />
-                    Contacter le lieu
                   </Button>
                 )}
                 {place.website && (
@@ -741,9 +743,11 @@ const HabitatDetail = () => {
                   {[place.city, place.region].filter(Boolean).join(", ")}
                 </p>
               </div>
-              <Button onClick={scrollToListings}>
-                <Home className="mr-1.5 h-4 w-4" /> {hasListings ? "Voir les séjours" : "Contacter"}
-              </Button>
+              {hasListings && (
+                <Button onClick={scrollToListings}>
+                  <Home className="mr-1.5 h-4 w-4" /> Voir les séjours
+                </Button>
+              )}
             </div>
           </div>
         </>
